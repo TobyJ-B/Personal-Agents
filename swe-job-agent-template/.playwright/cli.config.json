@@ -1,0 +1,9 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "userDataDir": ".playwright/linkedin-profile",
+    "launchOptions": {
+      "channel": "chromium"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "candidate_name": "FILL ME IN",
+  "canonical_email": "fill-me-in@example.com",
+  "target_year": 2027,
+  "standing_approval": {
+    "granted": false,
+    "text": "",
+    "date": ""
+  }
+}

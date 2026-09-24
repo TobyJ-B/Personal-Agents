@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "swe-job-agent/application",
+  "title": "Application",
+  "description": "An application record. Lives in exactly one of applications/{discovered,prepared,applied,rejected}.json depending on status.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "job_id", "company", "role", "url", "status", "history"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^app_[0-9a-f]{12}$", "description": "Same hash as the job id, prefixed app_." },
+    "job_id": { "type": "string", "pattern": "^job_[0-9a-f]{12}$" },
+    "company": { "type": "string" },
+    "role": { "type": "string" },
+    "url": { "type": "string" },
+    "location": { "type": "string" },
+    "score": { "type": ["integer", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["discovered", "prepared", "awaiting_approval", "submitted", "rejected"],
+      "description": "discovered -> prepared -> awaiting_approval -> submitted. rejected can be entered from any state."
+    },
+    "cv": { "type": ["string", "null"], "description": "Path of the CV file actually uploaded/prepared, or null if none." },
+    "account": { "type": ["string", "null"], "description": "Key into accounts/accounts.json if a platform account was used." },
+    "answers": {
+      "type": "array",
+      "description": "Every application question and the generated answer, for the human gate.",
+      "items": {
+        "type": "object",
+        "required": ["question", "answer"],
+        "properties": {
+          "question": { "type": "string" },
+          "answer": { "type": "string" },
+          "evidence": { "type": "string", "description": "Which profile item(s) the answer is drawn from." },
+          "limit": { "type": ["string", "null"], "description": "e.g. '300 words', '2000 chars'." },
+          "uncertain": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "uncertainties": { "type": "array", "items": { "type": "string" } },
+    "missing_information": { "type": "array", "items": { "type": "string" } },
+    "approval": {
+      "type": ["object", "null"],
+      "description": "Filled only when the candidate explicitly approved submission of THIS application.",
+      "properties": {
+        "approved": { "type": "boolean" },
+        "approved_at": { "type": "string" },
+        "approval_text": { "type": "string", "description": "the candidate's literal words, e.g. 'Submit it'." }
+      }
+    },
+    "submitted_at": { "type": ["string", "null"] },
+    "confirmation": { "type": ["string", "null"], "description": "Text/reference shown by the site confirming submission. Required for status=submitted." },
+    "reference_number": { "type": ["string", "null"] },
+    "rejection_reason": { "type": ["string", "null"] },
+    "notes": { "type": "string" },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "status"],
+        "properties": {
+          "at": { "type": "string" },
+          "status": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+# Browser profiles / sessions (contain cookies + auth state) — never commit
+.playwright/linkedin-profile/
+.playwright/profiles/
+.playwright-cli/
+storage-state*.json
+*.har
+
+# Secrets
+.env
+.env.*
+credentials*.json
+client_secret*.json
+token*.json
+*.token
+*.pem
+*.key
+cookies*
+*cookies*.json
+
+# Local databases / caches
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated outputs (tailored CVs, screenshots, traces)
+output/
+*.png
+*.webm
+trace*.zip
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Gmail OAuth (lives in ~/.config/swe-job-agent/, never here)
+gmail_client_secret*.json
+gmail_token*.json
+
+# site passwords (kept in ~/.config/swe-job-agent/, never in repo)
+site_passwords.json
+**/site_passwords.json
