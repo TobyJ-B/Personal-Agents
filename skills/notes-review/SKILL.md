@@ -1,6 +1,6 @@
 ---
 name: notes-review
-description: "Relearn and revise from the user's own university notes in ~/Documents/Notes (any course, any semester). Use when the user asks to relearn, revise or review a course, lecture or topic, wants an exam overview or summary of their notes, asks 'what do I need to know for the exam', or wants to be quizzed on their course material. Reads their notes first, then summarises or hands off to socratic-tutor for quizzing."
+description: "Relearn and revise from the user's own study notes (any subject, any folder layout, any format: Typst, Markdown, LaTeX, PDF, Word, notebooks). Use when the user asks to relearn, revise or review a course, lecture, chapter or topic, wants an exam overview or summary of their notes, asks 'what do I need to know for the exam', or wants to be quizzed on their own material. Reads their notes first, then summarises or hands off to socratic-tutor for quizzing."
 ---
 
 # Notes review
@@ -8,79 +8,85 @@ description: "Relearn and revise from the user's own university notes in ~/Docum
 Teach from the user's own notes, not from general knowledge. When you add
 something the notes don't contain, label it ("not in your notes:").
 
-## Where the notes are
+## 1. Load the user's config (if any)
 
-Root: `~/Documents/Notes/`
+Read `config.md` in this skill's folder (next to this file) if it exists. It may
+give the notes root, folder layout, files to ignore, preferred output format and
+per-course conventions. Config overrides the defaults below. If there is no
+config, use the defaults and offer once, at the end, to write one from what you
+learned, so the next session starts faster.
 
-    Year2 Classes/<Semester>/<Course>/
-        lectures/   the user's own Typst lecture notes (.typ, with compiled .pdf)
-        Labs/       lab write-ups (.typ/.pdf) and lab code
-        Problems/   problem sheets and the user's solutions
-        Assignment(s)/, coursework/   coursework
-        slides/, Slides/   lecturer slide PDFs (no .typ)
-        Cheat Sheets/      reference PDFs
+## 2. Find the notes
 
-New years, semesters and courses get added over time, so always discover the
-layout instead of assuming it:
+In order:
+1. A path the user gives in the request.
+2. `notes_root` from `config.md`.
+3. The current directory, if it contains notes.
+4. Otherwise ask where the notes are. Do not search the whole disk.
 
-    ls ~/Documents/Notes/*Classes*/*/
+Then discover the layout instead of assuming it: list the folders two or three
+levels down and count note files by type. Typical structures are
+`<year>/<term>/<course>/{lectures,labs,problems,slides,...}`, one folder per
+subject, or a flat vault (Obsidian, Notion export). Group files into courses or
+subjects from what you find.
 
-Ignore: `~/Documents/Notes/typst-packages/` and `~/Documents/Notes/formats/`
-(templates and the user's Typst `notes` package, not course content), any
-`*_files/` folders next to saved HTML pages, `.jar` files and simulator folders
-(e.g. `rars1_6/`), and compiled build output (`.class`).
+Ignore build output and tooling: `.git/`, `node_modules/`, `__pycache__/`,
+`*.class`, `*.o`, `*_files/` next to saved HTML pages, binaries and archives,
+and template/package folders (e.g. `templates/`, `typst-packages/`,
+`.obsidian/`).
 
-## Reading rules
+## 3. Reading rules
 
-- Prefer `.typ` over its matching `.pdf`: same content, cheaper to read.
-- Read a `.pdf` when it has no `.typ` (e.g. lecturer slides, later lectures).
-- Lecturer slides are the official syllabus; the user's `.typ` notes show what
-  they actually wrote down. Compare them, and point out topics in the slides that
-  the notes miss.
-- To map a course quickly, grep headings: `grep -E '^=+ ' <course>/lectures/*.typ`.
-  `#definition(...)` blocks mark the key definitions.
-- Note gaps in lecture numbering and say which lectures are missing.
+- Read the source, not the compiled copy: prefer `.typ` / `.md` / `.tex` /
+  `.ipynb` over the `.pdf` built from it. Read a `.pdf`, `.docx` or `.pptx` when
+  it has no source.
+- Separate the user's notes from official material (lecturer slides, textbook
+  PDFs, handouts). Official material shows the syllabus; the user's notes show
+  what they wrote down. Point out syllabus topics missing from the notes.
+- Map a course fast with headings before reading in full: `^=+ ` (Typst),
+  `^#+ ` (Markdown), `\\(sub)*section` (LaTeX). Definition/theorem boxes mark
+  the key ideas.
+- When files are numbered (lecture-3, week05, ch2), note gaps in the numbering.
+- Large course: read headings for everything, then read in full only what the
+  request needs. Say what you skipped.
 
-## Pick the course and scope
+## 4. Pick the scope
 
-Work out the course from the request ("compilers", "algorithms", "databases",
-"data science") or from the current directory if it is inside a course folder.
-If it is still ambiguous, list the courses found and ask which one. A request may
-also span every course ("overview of everything this semester").
+Work out the course and range from the request ("databases", "lectures 3-6",
+"chapter 2") or from the current directory. If several courses could match, list
+them and ask. A request may span every course ("overview of this term").
 
-## Modes
+## 5. Modes
 
-### 1. Course overview (relearn / exam prep)
-1. Read every lecture's headings, then the lectures in full, plus the slides.
-2. Produce, in this order:
-   - **Course map**: topics in the order taught, grouped into the big themes,
-     each with the lecture numbers that cover it.
-   - **Must-know list**: per topic, the definitions, theorems, algorithms and
-     procedures, as short bullets.
-   - **Likely exam-style tasks**: what labs, problem sheets and coursework make
-     the user *do*.
-   - **Gaps**: missing lectures, and slide topics thin or absent in the notes.
-3. Keep it scannable: headings and bullets, no long prose.
-4. Offer to save it as `<course>/revision/overview.typ`, with the same
-   `#import "@local/notes:0.1.0": *` setup the lecture files use.
+### Overview (relearn / exam prep)
+Produce, in this order:
+- **Course map**: topics in the order taught, grouped into themes, each with the
+  lectures/files that cover it.
+- **Must-know list**: per topic, the definitions, theorems, formulas, algorithms
+  and procedures, as short bullets.
+- **Likely exam-style tasks**: what the labs, problem sheets, past papers and
+  coursework make the user *do*.
+- **Gaps**: missing lectures, and syllabus topics thin or absent in the notes.
 
-### 2. Single lecture or topic
-1. Find it by lecture number, or grep the topic across the course folder.
-2. Read it, plus any lab or problem sheet that practises it.
-3. Give a 3-5 line summary, the key definitions, one worked example (from the
-   notes, labs or problem sheets when possible) and common mistakes.
+Keep it scannable: headings and bullets, no long prose. Offer to save it as a
+file in the course folder (e.g. `revision/overview.<ext>`) in the same format and
+template the user's notes use.
 
-### 3. Quiz / drill / "teach me"
-Read the relevant notes first, then follow the `socratic-tutor` skill, building
-its subskills from the topics in the notes. Draw practical exercises from the
-user's labs and problem sheets. When the user saves state, include the course and
-the lectures covered so it can resume later.
+### Single lecture or topic
+Find it by number or by searching the topic, read it plus any exercise that
+practises it, then give: a 3-5 line summary, the key definitions, one worked
+example (from the user's material when possible), and common mistakes.
 
-## Course-specific conventions
+### Quiz / drill / "teach me"
+Read the relevant notes first, then follow the `socratic-tutor` skill if it is
+installed, building its subskills from the topics in the notes and drawing
+exercises from the user's labs and problem sheets. When the user saves state,
+include the course, the notes root and the lectures covered so it can resume. If
+`socratic-tutor` is not installed, quiz one question at a time and do not give the
+answer until the user has tried.
 
-- **Compilers & Computer Architecture**: RISC-V code generation exercises may use
-  only `sp`, `fp`, `a0`, `t1`, `t2`, `x0`. Globals are `_g_<name>`, loaded with
-  `la`. `argn` is at `-4n(fp)`. Every push has a matching pop, so `sp` ends where
-  it started.
-- All courses: the user writes notes in Typst, so give formulas, tables and code
-  blocks in Typst syntax.
+## 6. Output format
+
+Match the user's note format for anything they might paste back into their notes
+(formulas, tables, code blocks): Typst for `.typ` notes, LaTeX for `.tex`,
+Markdown otherwise, unless `config.md` says differently.
